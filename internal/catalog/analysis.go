@@ -61,5 +61,8 @@ func (s *Service) AnalyzeSession(ctx context.Context, sessionID string) (domain.
 	return analysis, nil
 }
 func (s *Service) GetAnalysis(ctx context.Context, sessionID string) (domain.Analysis, error) {
+	if err := s.contextError(ctx); err != nil {
+		return domain.Analysis{}, err
+	}
 	return s.repo.GetAnalysis(ctx, sessionID)
 }

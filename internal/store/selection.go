@@ -16,7 +16,7 @@ type SessionFilter struct {
 }
 
 func FilterSessions(ctx context.Context, repo Repository, filter SessionFilter) ([]domain.Session, error) {
-	snapshot, err := repo.Snapshot(context.Background())
+	snapshot, err := repo.Snapshot(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -50,7 +50,7 @@ func FilterSessions(ctx context.Context, repo Repository, filter SessionFilter) 
 }
 
 func FindCapture(ctx context.Context, repo Repository, sessionID, captureID string) (domain.Capture, error) {
-	captures, err := repo.ListCaptures(context.Background(), sessionID)
+	captures, err := repo.ListCaptures(ctx, sessionID)
 	if err != nil {
 		return domain.Capture{}, err
 	}

@@ -18,17 +18,20 @@ type Diagnostics struct {
 }
 
 func (s *Service) Diagnostics(ctx context.Context, sessionID string) (Diagnostics, error) {
-	session, err := s.repo.GetSession(context.Background(), sessionID)
+	if err := s.contextError(ctx); err != nil {
+		return Diagnostics{}, err
+	}
+	session, err := s.repo.GetSession(ctx, sessionID)
 	if err != nil {
 		return Diagnostics{}, err
 	}
-	captures, err := s.repo.ListCaptures(context.Background(), sessionID)
+	captures, err := s.repo.ListCaptures(ctx, sessionID)
 	if err != nil {
 		return Diagnostics{}, err
 	}
-	analysis, analysisErr := s.repo.GetAnalysis(context.Background(), sessionID)
-	review, reviewErr := s.repo.GetReview(context.Background(), sessionID)
-	release, releaseErr := s.repo.GetRelease(context.Background(), sessionID)
+	analysis, analysisErr := s.repo.GetAnalysis(ctx, sessionID)
+	review, reviewErr := s.repo.GetReview(ctx, sessionID)
+	release, releaseErr := s.repo.GetRelease(ctx, sessionID)
 	var analysisPointer *domain.Analysis
 	var reviewPointer *domain.Review
 	var releasePointer *domain.Release
@@ -65,6 +68,9 @@ func (s *Service) eventsForSession(sessionID string) int {
 }
 
 func (s *Service) FindCapture(ctx context.Context, sessionID, captureID string) (domain.Capture, error) {
+	if err := s.contextError(ctx); err != nil {
+		return domain.Capture{}, err
+	}
 	capture, err := store.FindCapture(ctx, s.repo, sessionID, captureID)
 	if err != nil {
 		return domain.Capture{}, fmt.Errorf("find capture: %w", err)

@@ -51,5 +51,8 @@ func (s *Service) PublishSession(ctx context.Context, sessionID string, input do
 	return release, nil
 }
 func (s *Service) GetRelease(ctx context.Context, sessionID string) (domain.Release, error) {
+	if err := s.contextError(ctx); err != nil {
+		return domain.Release{}, err
+	}
 	return s.repo.GetRelease(ctx, sessionID)
 }

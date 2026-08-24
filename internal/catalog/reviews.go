@@ -50,5 +50,8 @@ func (s *Service) ReviewSession(ctx context.Context, sessionID string, input dom
 	return review, nil
 }
 func (s *Service) GetReview(ctx context.Context, sessionID string) (domain.Review, error) {
+	if err := s.contextError(ctx); err != nil {
+		return domain.Review{}, err
+	}
 	return s.repo.GetReview(ctx, sessionID)
 }

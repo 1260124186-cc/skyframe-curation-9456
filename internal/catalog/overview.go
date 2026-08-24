@@ -18,7 +18,10 @@ type Overview struct {
 }
 
 func (s *Service) Overview(ctx context.Context) (Overview, error) {
-	snapshot, err := s.repo.Snapshot(context.Background())
+	if err := s.contextError(ctx); err != nil {
+		return Overview{}, err
+	}
+	snapshot, err := s.repo.Snapshot(ctx)
 	if err != nil {
 		return Overview{}, err
 	}

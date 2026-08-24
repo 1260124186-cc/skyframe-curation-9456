@@ -7,7 +7,7 @@ import (
 )
 
 func ListPublished(ctx context.Context, repo Repository) ([]domain.Release, error) {
-	snapshot, err := repo.Snapshot(context.Background())
+	snapshot, err := repo.Snapshot(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -20,7 +20,7 @@ func ListPublished(ctx context.Context, repo Repository) ([]domain.Release, erro
 }
 
 func StateCounts(ctx context.Context, repo Repository) (map[domain.SessionState]int, error) {
-	snapshot, err := repo.Snapshot(context.Background())
+	snapshot, err := repo.Snapshot(ctx)
 	if err != nil {
 		return nil, err
 	}

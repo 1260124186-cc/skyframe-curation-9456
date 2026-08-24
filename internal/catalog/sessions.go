@@ -25,8 +25,14 @@ func (s *Service) CreateSession(ctx context.Context, input domain.CreateSessionI
 	return value, nil
 }
 func (s *Service) GetSession(ctx context.Context, id string) (domain.Session, error) {
+	if err := s.contextError(ctx); err != nil {
+		return domain.Session{}, err
+	}
 	return s.repo.GetSession(ctx, id)
 }
 func (s *Service) ListPublished(ctx context.Context) ([]domain.Release, error) {
+	if err := s.contextError(ctx); err != nil {
+		return nil, err
+	}
 	return store.ListPublished(ctx, s.repo)
 }
