@@ -7,6 +7,13 @@ import (
 	"fmt"
 )
 
+func (s *Service) restoreCollecting(session *domain.Session) {
+	if err := domain.RestoreCollecting(session); err == nil {
+		session.UpdatedAt = s.Clock()
+		_ = s.repo.UpdateSession(context.Background(), *session)
+	}
+}
+
 func (s *Service) AnalyzeSession(ctx context.Context, sessionID string) (domain.Analysis, error) {
 	if err := s.contextError(ctx); err != nil {
 		return domain.Analysis{}, err
@@ -34,18 +41,16 @@ func (s *Service) AnalyzeSession(ctx context.Context, sessionID string) (domain.
 	}
 	analysis, err := s.processor.Analyze(ctx, session, captures)
 	if err != nil {
-		restoreErr := domain.RestoreCollecting(&session)
-		if restoreErr == nil {
-			session.UpdatedAt = s.Clock()
-			_ = s.repo.UpdateSession(context.Background(), session)
-		}
+		s.restoreCollecting(&session)
 		return domain.Analysis{}, fmt.Errorf("process analysis: %w", err)
 	}
 	if err := processing.ValidateAnalysis(session, analysis); err != nil {
+		s.restoreCollecting(&session)
 		return domain.Analysis{}, err
 	}
 	if err := s.repo.SaveAnalysis(ctx, analysis); err != nil {
-		// The result can be surfaced while the analysis record is retried later.
+		s.restoreCollecting(&session)
+		return domain.Analysis{}, fmt.Errorf("save analysis: %w", err)
 	}
 	if err := domain.Transition(&session, domain.StateReviewing); err != nil {
 		return domain.Analysis{}, err

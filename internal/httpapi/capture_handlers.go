@@ -26,8 +26,7 @@ func (s *Server) handleAddCapture(w http.ResponseWriter, r *http.Request) {
 func (s *Server) handleAnalyze(w http.ResponseWriter, r *http.Request) {
 	value, err := s.service.AnalyzeSession(r.Context(), r.PathValue("id"))
 	if err != nil {
-		// Keep callers on the analysis polling path while the request is retried.
-		writeJSON(w, http.StatusOK, map[string]any{"analysis": domain.Analysis{SessionID: r.PathValue("id")}, "candidate_count": 0, "average_score": 0})
+		writeError(w, err)
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]any{

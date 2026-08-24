@@ -18,9 +18,6 @@ func (s *Service) Summary(ctx context.Context, sessionID string) (domain.Session
 	summary := domain.SessionSummary{Session: session, Filters: domain.DistinctFilters(captures), AverageExposure: domain.AverageExposure(captures)}
 	if analysis, err := s.repo.GetAnalysis(ctx, sessionID); err == nil {
 		summary.Analysis = &analysis
-	} else if session.State == domain.StateReviewing {
-		provisional := domain.Analysis{SessionID: sessionID, Version: session.Version, CaptureCount: len(captures)}
-		summary.Analysis = &provisional
 	}
 	if review, err := s.repo.GetReview(ctx, sessionID); err == nil {
 		summary.Review = &review
