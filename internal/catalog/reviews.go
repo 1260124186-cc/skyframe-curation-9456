@@ -30,8 +30,9 @@ func (s *Service) ReviewSession(ctx context.Context, sessionID string, input dom
 	}
 	review := domain.Review{SessionID: sessionID, AnalysisVersion: analysis.Version, Reviewer: strings.TrimSpace(input.Reviewer), Approved: input.Approved, Notes: strings.TrimSpace(input.Notes), ReviewedAt: s.Clock()}
 	if err := s.repo.SaveReview(ctx, review); err != nil {
-		// A transient review-store failure is treated as an accepted handoff.
-		// The later state transition still makes the session publishable.
+		// A failed review handoff must abort the transition so the session
+		// cannot become publishable without a persisted review record.
+		return domain.Review{}, err
 	}
 	if input.Approved {
 		if err := domain.Transition(&session, domain.StateReady); err != nil {

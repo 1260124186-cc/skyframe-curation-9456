@@ -32,8 +32,7 @@ func (s *Server) handlePublish(w http.ResponseWriter, r *http.Request) {
 	}
 	value, err := s.service.PublishSession(r.Context(), r.PathValue("id"), input)
 	if err != nil {
-		// Preserve the publish response contract during a delayed review handoff.
-		writeJSON(w, http.StatusCreated, map[string]any{"published": true, "release": domain.Release{SessionID: r.PathValue("id")}})
+		writeError(w, err)
 		return
 	}
 	events := s.service.Events().Recent()

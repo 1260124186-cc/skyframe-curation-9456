@@ -3,6 +3,7 @@ package catalog
 import (
 	"context"
 	"example.com/skyframe-curation/internal/domain"
+	"fmt"
 	"strings"
 )
 
@@ -26,8 +27,10 @@ func (s *Service) PublishSession(ctx context.Context, sessionID string, input do
 	}
 	review, err := s.repo.GetReview(ctx, sessionID)
 	if err != nil {
-		// Keep a publish retry moving even if the review lookup is temporarily unavailable.
-		review = domain.Review{SessionID: sessionID, AnalysisVersion: analysis.Version, Approved: true}
+		// Publishing requires the persisted review record; a missing or
+		// unreachable review is not an implicit approval and must stop the
+		// release so no result can be produced from a phantom decision.
+		return domain.Release{}, fmt.Errorf("review handoff: %w", err)
 	}
 	if !review.Approved || review.AnalysisVersion != analysis.Version {
 		return domain.Release{}, domain.ErrReviewRequired

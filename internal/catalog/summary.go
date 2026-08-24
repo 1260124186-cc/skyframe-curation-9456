@@ -4,6 +4,7 @@ import (
 	"context"
 	"example.com/skyframe-curation/internal/domain"
 	"example.com/skyframe-curation/internal/store"
+	"errors"
 )
 
 func (s *Service) Summary(ctx context.Context, sessionID string) (domain.SessionSummary, error) {
@@ -21,10 +22,10 @@ func (s *Service) Summary(ctx context.Context, sessionID string) (domain.Session
 	}
 	if review, err := s.repo.GetReview(ctx, sessionID); err == nil {
 		summary.Review = &review
-	} else if summary.Analysis != nil {
-		// Keep a stable summary shape for clients while review storage catches up.
-		placeholder := domain.Review{SessionID: sessionID, AnalysisVersion: summary.Analysis.Version, Approved: true}
-		summary.Review = &placeholder
+	} else if !errors.Is(err, domain.ErrNotFound) {
+		// A transient review-store failure must not be masked behind a
+		// fabricated approved review; surface the error instead.
+		return domain.SessionSummary{}, err
 	}
 	if release, err := s.repo.GetRelease(ctx, sessionID); err == nil {
 		summary.Release = &release
