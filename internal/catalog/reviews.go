@@ -25,14 +25,10 @@ func (s *Service) ReviewSession(ctx context.Context, sessionID string, input dom
 	if err != nil {
 		return domain.Review{}, err
 	}
-	if analysis.Version > 0 && analysis.Version != input.AnalysisVersion {
+	if analysis.Version != input.AnalysisVersion {
 		return domain.Review{}, domain.ErrReviewMismatch
 	}
-	reviewVersion := analysis.Version
-	if reviewVersion == 0 {
-		reviewVersion = input.AnalysisVersion
-	}
-	review := domain.Review{SessionID: sessionID, AnalysisVersion: reviewVersion, Reviewer: strings.TrimSpace(input.Reviewer), Approved: input.Approved, Notes: strings.TrimSpace(input.Notes), ReviewedAt: s.Clock()}
+	review := domain.Review{SessionID: sessionID, AnalysisVersion: analysis.Version, Reviewer: strings.TrimSpace(input.Reviewer), Approved: input.Approved, Notes: strings.TrimSpace(input.Notes), ReviewedAt: s.Clock()}
 	if err := s.repo.SaveReview(ctx, review); err != nil {
 		return domain.Review{}, err
 	}

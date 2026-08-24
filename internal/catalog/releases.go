@@ -3,6 +3,8 @@ package catalog
 import (
 	"context"
 	"example.com/skyframe-curation/internal/domain"
+	"example.com/skyframe-curation/internal/store"
+	"fmt"
 	"strings"
 )
 
@@ -20,15 +22,18 @@ func (s *Service) PublishSession(ctx context.Context, sessionID string, input do
 	if !domain.CanPublish(session.State) {
 		return domain.Release{}, domain.ErrInvalidState
 	}
-	analysis, err := s.repo.GetAnalysis(ctx, sessionID)
+	analysis, err := store.RequireAnalysis(ctx, s.repo, sessionID)
 	if err != nil {
 		return domain.Release{}, err
+	}
+	if len(analysis.Candidates) == 0 {
+		return domain.Release{}, fmt.Errorf("publish session %s: %w", sessionID, domain.ErrNoCandidates)
 	}
 	review, err := s.repo.GetReview(ctx, sessionID)
 	if err != nil {
 		return domain.Release{}, err
 	}
-	if !review.Approved || (analysis.Version > 0 && review.AnalysisVersion != analysis.Version) {
+	if !review.Approved || review.AnalysisVersion != analysis.Version {
 		return domain.Release{}, domain.ErrReviewRequired
 	}
 	captures, err := s.repo.ListCaptures(ctx, sessionID)

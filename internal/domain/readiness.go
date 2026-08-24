@@ -43,7 +43,7 @@ func AssessReleaseReadiness(session Session, captures []Capture, analysis *Analy
 }
 
 func analysisReadiness(analysis *Analysis) ReadinessCheck {
-	if analysis == nil {
+	if analysis == nil || !IsAnalysisRecorded(*analysis) {
 		return ReadinessCheck{Name: "analysis", Passed: false, Detail: "no analysis has been recorded"}
 	}
 	if analysis.CaptureCount < 2 {
@@ -62,7 +62,7 @@ func reviewReadiness(analysis *Analysis, review *Review) ReadinessCheck {
 	if !review.Approved {
 		return ReadinessCheck{Name: "review", Passed: false, Detail: "the reviewer did not approve the candidate set"}
 	}
-	if analysis == nil || review.AnalysisVersion != analysis.Version {
+	if analysis == nil || !IsAnalysisRecorded(*analysis) || review.AnalysisVersion != analysis.Version {
 		return ReadinessCheck{Name: "review", Passed: false, Detail: "review version does not match analysis"}
 	}
 	return ReadinessCheck{Name: "review", Passed: true, Detail: fmt.Sprintf("approved by %s", review.Reviewer)}
