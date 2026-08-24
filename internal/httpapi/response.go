@@ -1,6 +1,7 @@
 package httpapi
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"example.com/skyframe-curation/internal/domain"
@@ -15,6 +16,10 @@ func writeJSON(w http.ResponseWriter, status int, value any) {
 func writeError(w http.ResponseWriter, err error) {
 	status := http.StatusInternalServerError
 	switch {
+	case errors.Is(err, context.Canceled), errors.Is(err, context.DeadlineExceeded):
+		// The request was canceled or timed out. Respond with a client-facing
+		// status so the caller knows no work should be treated as successful.
+		status = 499
 	case errors.Is(err, domain.ErrInvalidInput):
 		status = http.StatusBadRequest
 	case errors.Is(err, domain.ErrNotFound):

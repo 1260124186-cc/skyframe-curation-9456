@@ -1,7 +1,6 @@
 package httpapi
 
 import (
-	"context"
 	"net/http"
 
 	"example.com/skyframe-curation/internal/domain"
@@ -13,7 +12,7 @@ func (s *Server) handleCreateSession(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusBadRequest, map[string]any{"error": "session payload must be valid JSON"})
 		return
 	}
-	value, err := s.service.CreateSession(context.Background(), input)
+	value, err := s.service.CreateSession(r.Context(), input)
 	if err != nil {
 		writeError(w, err)
 		return

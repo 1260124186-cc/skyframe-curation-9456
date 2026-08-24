@@ -21,7 +21,13 @@ func NewMemoryRepository() *MemoryRepository {
 	return &MemoryRepository{sessions: map[string]domain.Session{}, captures: map[string][]domain.Capture{}, analyses: map[string]domain.Analysis{}, reviews: map[string]domain.Review{}, releases: map[string]domain.Release{}}
 }
 
+// contextError reports when the request context has been canceled or expired.
+// Repository methods consult this before mutating any state so that canceled
+// requests cannot leave persisted data behind.
 func contextError(ctx context.Context) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
 	return nil
 }
 

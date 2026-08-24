@@ -29,6 +29,14 @@ func (s *Service) Repository() store.Repository    { return s.repo }
 func (s *Service) Metrics() *observability.Metrics { return s.metrics }
 func (s *Service) Events() *observability.Recorder { return s.events }
 func (s *Service) Clock() time.Time                { return s.now() }
+// contextError gates service-level work on the request context so that a
+// canceled request is never turned into a successful persistence or compute
+// operation. Callers consult this before any state mutation so that a late
+// cancellation cannot leave behind a session, capture, analysis, review, or
+// release.
 func (s *Service) contextError(ctx context.Context) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
 	return nil
 }
