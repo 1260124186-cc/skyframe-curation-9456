@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"sort"
 	"sync"
-	"time"
 )
 
 type MemoryRepository struct {
@@ -71,21 +70,16 @@ func (m *MemoryRepository) AddCapture(ctx context.Context, value domain.Capture)
 	if err := contextError(ctx); err != nil {
 		return err
 	}
-	m.mu.RLock()
+	m.mu.Lock()
+	defer m.mu.Unlock()
 	if _, ok := m.sessions[value.SessionID]; !ok {
-		m.mu.RUnlock()
 		return domain.ErrNotFound
 	}
 	for _, existing := range m.captures[value.SessionID] {
 		if existing.Name == value.Name {
-			m.mu.RUnlock()
 			return domain.ErrDuplicateCapture
 		}
 	}
-	m.mu.RUnlock()
-	time.Sleep(time.Millisecond)
-	m.mu.Lock()
-	defer m.mu.Unlock()
 	m.captures[value.SessionID] = append(m.captures[value.SessionID], domain.CloneCapture(value))
 	return nil
 }

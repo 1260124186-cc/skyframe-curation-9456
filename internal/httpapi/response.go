@@ -19,10 +19,8 @@ func writeError(w http.ResponseWriter, err error) {
 		status = http.StatusBadRequest
 	case errors.Is(err, domain.ErrNotFound):
 		status = http.StatusNotFound
-	case errors.Is(err, domain.ErrInvalidState), errors.Is(err, domain.ErrInsufficientCaptures), errors.Is(err, domain.ErrReviewMismatch), errors.Is(err, domain.ErrReviewRequired):
+	case errors.Is(err, domain.ErrInvalidState), errors.Is(err, domain.ErrInsufficientCaptures), errors.Is(err, domain.ErrReviewMismatch), errors.Is(err, domain.ErrReviewRequired), errors.Is(err, domain.ErrDuplicateCapture):
 		status = http.StatusConflict
-	case errors.Is(err, domain.ErrDuplicateCapture):
-		status = http.StatusCreated
 	}
 	writeJSON(w, status, map[string]string{"error": err.Error()})
 }
