@@ -1,0 +1,178 @@
+{
+  "schema_version": 1,
+  "name": "SkyFrame Curation",
+  "summary": "用于天文影像研究团队的观测会话、质量分析、复核与发布服务",
+  "user_roles": [
+    "观测员",
+    "研究协调员",
+    "复核员",
+    "研究读者"
+  ],
+  "entities": [
+    "Session",
+    "Capture",
+    "Analysis",
+    "Candidate",
+    "Review",
+    "Release"
+  ],
+  "workflows": [
+    {
+      "id": "create-session",
+      "name": "创建观测会话",
+      "actor": "观测员",
+      "entry": "POST /v1/sessions",
+      "steps": [
+        "提交目标与观测窗口",
+        "校验字段并创建 collecting 会话"
+      ],
+      "success": "返回新会话标识与 collecting 状态",
+      "failure": "缺少目标或时间窗口时拒绝",
+      "verification": "调用 demo ingest 入口并检查 created"
+    },
+    {
+      "id": "ingest-capture",
+      "name": "登记曝光帧",
+      "actor": "观测员",
+      "entry": "POST /v1/sessions/{id}/captures",
+      "steps": [
+        "校验会话状态",
+        "计算校验摘要并保存帧"
+      ],
+      "success": "返回 capture_count",
+      "failure": "曝光参数非法或会话非 collecting 时拒绝",
+      "verification": "调用 demo ingest 入口并检查 captured"
+    },
+    {
+      "id": "analyze-session",
+      "name": "运行质量分析",
+      "actor": "研究协调员",
+      "entry": "POST /v1/sessions/{id}/analyze",
+      "steps": [
+        "加载曝光帧",
+        "计算候选帧和聚合结论"
+      ],
+      "success": "返回 reviewing 状态",
+      "failure": "帧数量不足时拒绝",
+      "verification": "调用 demo analyze 入口并检查 reviewing"
+    },
+    {
+      "id": "review-candidates",
+      "name": "复核候选帧",
+      "actor": "复核员",
+      "entry": "POST /v1/sessions/{id}/review",
+      "steps": [
+        "加载当前分析",
+        "记录确认或退回意见"
+      ],
+      "success": "确认后返回 ready 状态",
+      "failure": "分析版本不匹配时拒绝",
+      "verification": "调用 demo review 入口并检查 ready"
+    },
+    {
+      "id": "publish-release",
+      "name": "发布影像集",
+      "actor": "研究协调员",
+      "entry": "POST /v1/sessions/{id}/publish",
+      "steps": [
+        "验证已确认复核",
+        "构建版本化摘要并保存发布记录"
+      ],
+      "success": "返回 published 状态",
+      "failure": "未确认复核时拒绝",
+      "verification": "调用 demo publish 与 summary 入口并检查 published"
+    }
+  ],
+  "module_plan": [
+    {
+      "package": "internal/domain",
+      "workflow_ids": [
+        "create-session",
+        "ingest-capture",
+        "analyze-session",
+        "review-candidates",
+        "publish-release"
+      ]
+    },
+    {
+      "package": "internal/store",
+      "workflow_ids": [
+        "create-session",
+        "ingest-capture",
+        "analyze-session",
+        "review-candidates",
+        "publish-release"
+      ]
+    },
+    {
+      "package": "internal/processing",
+      "workflow_ids": [
+        "analyze-session"
+      ]
+    },
+    {
+      "package": "internal/catalog",
+      "workflow_ids": [
+        "create-session",
+        "ingest-capture",
+        "analyze-session",
+        "review-candidates",
+        "publish-release"
+      ]
+    },
+    {
+      "package": "internal/httpapi",
+      "workflow_ids": [
+        "create-session",
+        "ingest-capture",
+        "analyze-session",
+        "review-candidates",
+        "publish-release"
+      ]
+    },
+    {
+      "package": "internal/observability",
+      "workflow_ids": [
+        "create-session",
+        "ingest-capture",
+        "analyze-session",
+        "review-candidates",
+        "publish-release"
+      ]
+    }
+  ],
+  "interfaces": [
+    {
+      "name": "session creation API",
+      "workflow_ids": [
+        "create-session"
+      ]
+    },
+    {
+      "name": "capture ingest API",
+      "workflow_ids": [
+        "ingest-capture"
+      ]
+    },
+    {
+      "name": "analysis API",
+      "workflow_ids": [
+        "analyze-session"
+      ]
+    },
+    {
+      "name": "review API",
+      "workflow_ids": [
+        "review-candidates"
+      ]
+    },
+    {
+      "name": "release API",
+      "workflow_ids": [
+        "publish-release"
+      ]
+    }
+  ],
+  "project_type": "Go HTTP API 服务",
+  "delivery_intro": "支持观测会话登记、质量分析、复核以及影像集发布"
+}
