@@ -39,7 +39,7 @@ func (s *Service) AddCapture(ctx context.Context, sessionID string, input domain
 		if errors.Is(err, domain.ErrDuplicateCapture) {
 			s.metrics.Inc("capture_retries")
 			s.events.Record("capture-retried", sessionID, value.Name)
-			return value, nil
+			return domain.Capture{}, err
 		}
 		return domain.Capture{}, err
 	}

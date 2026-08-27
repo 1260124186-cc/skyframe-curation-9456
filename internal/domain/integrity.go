@@ -32,11 +32,11 @@ func CheckSessionIntegrity(session Session, captures []Capture, analysis *Analys
 			report.add("foreign-capture", fmt.Sprintf("capture %s belongs to %s", capture.ID, capture.SessionID), "error")
 		}
 		if seenNames[capture.Name] {
-			report.add("duplicate-capture-name", capture.Name, "warning")
+			report.add("duplicate-capture-name", capture.Name, "error")
 		}
 		seenNames[capture.Name] = true
 		if seenChecksums[capture.Checksum] {
-			report.add("duplicate-capture-checksum", capture.Checksum, "warning")
+			report.add("duplicate-capture-checksum", capture.Checksum, "error")
 		}
 		seenChecksums[capture.Checksum] = true
 		if CaptureScore(capture) < 40 {
