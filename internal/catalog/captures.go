@@ -47,5 +47,8 @@ func (s *Service) AddCapture(ctx context.Context, sessionID string, input domain
 	return value, nil
 }
 func (s *Service) ListCaptures(ctx context.Context, sessionID string) ([]domain.Capture, error) {
+	if err := s.contextError(ctx); err != nil {
+		return nil, err
+	}
 	return s.repo.ListCaptures(ctx, sessionID)
 }

@@ -7,6 +7,9 @@ import (
 )
 
 func (s *Service) Summary(ctx context.Context, sessionID string) (domain.SessionSummary, error) {
+	if err := s.contextError(ctx); err != nil {
+		return domain.SessionSummary{}, err
+	}
 	session, err := store.RequireSession(ctx, s.repo, sessionID)
 	if err != nil {
 		return domain.SessionSummary{}, err
@@ -24,6 +27,9 @@ func (s *Service) Summary(ctx context.Context, sessionID string) (domain.Session
 	}
 	if release, err := s.repo.GetRelease(ctx, sessionID); err == nil {
 		summary.Release = &release
+	}
+	if err := s.contextError(ctx); err != nil {
+		return domain.SessionSummary{}, err
 	}
 	return summary, nil
 }
