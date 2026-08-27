@@ -34,10 +34,6 @@ func (s *Service) Diagnostics(ctx context.Context, sessionID string) (Diagnostic
 	var releasePointer *domain.Release
 	if analysisErr == nil {
 		analysisPointer = &analysis
-	} else if session.State == domain.StateReviewing {
-		// A reviewing session is shown with a provisional analysis while persistence catches up.
-		analysis = domain.Analysis{SessionID: sessionID, Version: session.Version, CaptureCount: len(captures)}
-		analysisPointer = &analysis
 	}
 	if reviewErr == nil {
 		reviewPointer = &review
