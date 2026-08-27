@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "shape": "backend",
+  "service": {
+    "command": "go run ./cmd/skyframe --addr 127.0.0.1:18071",
+    "startup_timeout_seconds": 25,
+    "health": {
+      "url": "http://127.0.0.1:18071/healthz",
+      "method": "GET",
+      "status": 200,
+      "contains": "ok"
+    },
+    "api": {
+      "url": "http://127.0.0.1:18071/v1/demo/ingest",
+      "method": "POST",
+      "status": 201,
+      "contains": "captured"
+    }
+  },
+  "workflow_checks": [
+    {
+      "workflow_id": "create-session",
+      "url": "http://127.0.0.1:18071/v1/demo/ingest",
+      "method": "POST",
+      "status": 201,
+      "contains": "created"
+    },
+    {
+      "workflow_id": "ingest-capture",
+      "url": "http://127.0.0.1:18071/v1/demo/ingest",
+      "method": "POST",
+      "status": 201,
+      "contains": "captured"
+    },
+    {
+      "workflow_id": "analyze-session",
+      "url": "http://127.0.0.1:18071/v1/demo/analyze",
+      "method": "POST",
+      "status": 200,
+      "contains": "reviewing"
+    },
+    {
+      "workflow_id": "review-candidates",
+      "url": "http://127.0.0.1:18071/v1/demo/review",
+      "method": "POST",
+      "status": 200,
+      "contains": "ready"
+    },
+    {
+      "workflow_id": "publish-release",
+      "url": "http://127.0.0.1:18071/v1/demo/publish",
+      "method": "POST",
+      "status": 200,
+      "contains": "published"
+    }
+  ]
+}

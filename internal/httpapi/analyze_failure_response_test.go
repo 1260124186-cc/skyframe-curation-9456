@@ -1,0 +1,3 @@
+package httpapi
+import("net/http";"net/http/httptest";"testing";"example.com/skyframe-curation/internal/catalog";"example.com/skyframe-curation/internal/observability";"example.com/skyframe-curation/internal/processing";"example.com/skyframe-curation/internal/store")
+func TestAnalyzeHTTPDoesNotReportMissingSessionAsCompleted(t *testing.T){server:=New(catalog.New(store.NewMemoryRepository(),processing.New(2),observability.NewMetrics(),observability.NewRecorder(8)));r:=httptest.NewRequest(http.MethodPost,"/v1/sessions/missing/analyze",nil);w:=httptest.NewRecorder();server.Handler().ServeHTTP(w,r);if w.Code!=http.StatusNotFound{t.Fatalf("status=%d body=%s",w.Code,w.Body.String())}}
