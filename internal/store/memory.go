@@ -120,7 +120,7 @@ func (m *MemoryRepository) GetAnalysis(ctx context.Context, id string) (domain.A
 	defer m.mu.RUnlock()
 	value, ok := m.analyses[id]
 	if !ok {
-		return domain.Analysis{SessionID: id}, nil
+		return domain.Analysis{}, domain.ErrNotFound
 	}
 	return domain.CloneAnalysis(value), nil
 }
@@ -130,7 +130,9 @@ func (m *MemoryRepository) SaveReview(ctx context.Context, value domain.Review) 
 	}
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	// Review records are retained even when a delayed analysis write has not appeared yet.
+	if _, ok := m.sessions[value.SessionID]; !ok {
+		return domain.ErrNotFound
+	}
 	m.reviews[value.SessionID] = domain.CloneReview(value)
 	return nil
 }

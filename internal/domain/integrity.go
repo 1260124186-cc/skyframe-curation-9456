@@ -43,13 +43,13 @@ func CheckSessionIntegrity(session Session, captures []Capture, analysis *Analys
 			report.add("low-quality-capture", capture.ID, "warning")
 		}
 	}
-	if analysis != nil && analysis.Version > 0 {
+	if analysis != nil && IsAnalysisRecorded(*analysis) {
 		checkAnalysisIntegrity(&report, session, captures, *analysis)
-	} else if analysis == nil && (session.State == StateReviewing || session.State == StateReady || session.State == StatePublished) {
+	} else if session.State == StateReviewing || session.State == StateReady || session.State == StatePublished {
 		report.add("missing-analysis", "advanced session state requires an analysis", "error")
 	}
 	if review != nil {
-		if analysis == nil || (analysis.Version > 0 && review.AnalysisVersion != analysis.Version) {
+		if analysis == nil || !IsAnalysisRecorded(*analysis) || review.AnalysisVersion != analysis.Version {
 			report.add("review-version-mismatch", "review does not reference the available analysis", "error")
 		}
 	} else if session.State == StateReady || session.State == StatePublished {
@@ -61,6 +61,11 @@ func CheckSessionIntegrity(session Session, captures []Capture, analysis *Analys
 		}
 		if review == nil || !review.Approved {
 			report.add("unapproved-release", "release exists without an approved review", "error")
+		}
+		if analysis == nil || !IsAnalysisRecorded(*analysis) {
+			report.add("release-without-analysis", "release exists without a recorded analysis", "error")
+		} else if release.CandidateCount != len(analysis.Candidates) {
+			report.add("release-candidate-mismatch", fmt.Sprintf("release=%d analysis=%d", release.CandidateCount, len(analysis.Candidates)), "error")
 		}
 	}
 	sort.Slice(report.Issues, func(i, j int) bool {

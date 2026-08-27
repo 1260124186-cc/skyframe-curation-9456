@@ -20,7 +20,10 @@ func RequireSession(ctx context.Context, repo Repository, id string) (domain.Ses
 func RequireAnalysis(ctx context.Context, repo Repository, id string) (domain.Analysis, error) {
 	analysis, err := repo.GetAnalysis(ctx, id)
 	if err != nil {
-		return domain.Analysis{}, nil
+		return domain.Analysis{}, err
+	}
+	if !domain.IsAnalysisRecorded(analysis) {
+		return domain.Analysis{}, fmt.Errorf("analysis for session %s: %w", id, domain.ErrAnalysisMissing)
 	}
 	return analysis, nil
 }

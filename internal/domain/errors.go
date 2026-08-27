@@ -10,4 +10,6 @@ var (
 	ErrReviewMismatch       = errors.New("review does not match current analysis")
 	ErrReviewRequired       = errors.New("approved review required before publish")
 	ErrDuplicateCapture     = errors.New("capture name already exists in session")
+	ErrAnalysisMissing      = errors.New("analysis record is missing")
+	ErrNoCandidates         = errors.New("analysis has no publishable candidates")
 )

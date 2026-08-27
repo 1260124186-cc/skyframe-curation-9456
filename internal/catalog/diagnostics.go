@@ -2,6 +2,7 @@ package catalog
 
 import (
 	"context"
+	"errors"
 	"fmt"
 
 	"example.com/skyframe-curation/internal/domain"
@@ -32,8 +33,17 @@ func (s *Service) Diagnostics(ctx context.Context, sessionID string) (Diagnostic
 	var analysisPointer *domain.Analysis
 	var reviewPointer *domain.Review
 	var releasePointer *domain.Release
+	missingAnalysis := false
 	if analysisErr == nil {
-		analysisPointer = &analysis
+		if domain.IsAnalysisRecorded(analysis) {
+			analysisPointer = &analysis
+		} else {
+			missingAnalysis = true
+		}
+	} else if !errors.Is(analysisErr, domain.ErrNotFound) {
+		return Diagnostics{}, analysisErr
+	} else {
+		missingAnalysis = true
 	}
 	if reviewErr == nil {
 		reviewPointer = &review
@@ -47,6 +57,14 @@ func (s *Service) Diagnostics(ctx context.Context, sessionID string) (Diagnostic
 		Profile:    profile,
 		Narrative:  domain.ProfileNarrative(profile),
 		EventCount: s.eventsForSession(sessionID),
+	}
+	if missingAnalysis && (session.State == domain.StateReviewing || session.State == domain.StateReady || session.State == domain.StatePublished) {
+		diagnostics.Integrity.Valid = false
+		diagnostics.Integrity.Issues = append(diagnostics.Integrity.Issues, domain.IntegrityIssue{
+			Code:     "missing-analysis",
+			Detail:   "analysis record is missing for an advanced session state",
+			Severity: "error",
+		})
 	}
 	if analysisPointer != nil {
 		diagnostics.InsightCount = len(processing.BuildInsights(*analysisPointer))

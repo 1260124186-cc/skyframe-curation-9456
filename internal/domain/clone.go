@@ -20,3 +20,9 @@ func CloneAnalysis(value Analysis) Analysis {
 
 func CloneReview(value Review) Review    { return value }
 func CloneRelease(value Release) Release { return value }
+
+// IsAnalysisRecorded reports whether analysis holds a real, persisted record
+// rather than the zero-value placeholder returned for missing sessions.
+func IsAnalysisRecorded(analysis Analysis) bool {
+	return analysis.SessionID != "" && analysis.Version > 0
+}
